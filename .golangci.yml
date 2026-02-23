@@ -1,0 +1,39 @@
+version: "2"
+
+linters:
+  default: none
+  enable:
+    - errcheck
+    - govet
+    - staticcheck
+    - unused
+    - ineffassign
+    - bodyclose
+    - gocritic
+    - misspell
+    - prealloc
+    - unconvert
+    - unparam
+    - errname
+    - exhaustive
+    - nilerr
+    - reassign
+    - wastedassign
+  settings:
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+      disabled-checks:
+        - hugeParam
+    exhaustive:
+      default-signifies-exhaustive: true
+  exclusions:
+    paths:
+      - gen
+    rules:
+      - path: _test\.go
+        linters:
+          - errcheck
+          - unparam

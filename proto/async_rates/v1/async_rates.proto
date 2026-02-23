@@ -1,0 +1,90 @@
+syntax = "proto3";
+
+package async_rates.v1;
+
+import "buf/validate/validate.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/suslovk/async-rates-service/gen/go/async_rates/v1;asyncratesv1";
+
+service RatesService {
+  rpc EnqueueRate(EnqueueRateRequest) returns (EnqueueRateResponse);
+  rpc GetRate(GetRateRequest) returns (GetRateResponse);
+  rpc GetLatestRate(GetLatestRateRequest) returns (GetLatestRateResponse);
+}
+
+message EnqueueRateRequest {
+  option (buf.validate.message).cel = {
+    id: "from_to_differ"
+    message: "from and to must differ"
+    expression: "this.from != this.to"
+  };
+
+  string from = 1 [(buf.validate.field).string = {
+    in: [
+      "EUR",
+      "USD",
+      "MXN"
+    ]
+  }];
+  string to = 2 [(buf.validate.field).string = {
+    in: [
+      "EUR",
+      "USD",
+      "MXN"
+    ]
+  }];
+  string idempotency_key = 3 [(buf.validate.field).string = {
+    min_len: 1
+    max_len: 255
+  }];
+}
+
+message EnqueueRateResponse {
+  string rate_id = 1;
+  string status = 2;
+  bool replayed = 3;
+}
+
+message GetRateRequest {
+  string rate_id = 1 [(buf.validate.field).string.uuid = true];
+}
+
+message GetRateResponse {
+  string rate_id = 1;
+  string from = 2;
+  string to = 3;
+  string status = 4;
+  optional string rate = 5;
+  optional google.protobuf.Timestamp updated_at = 6;
+}
+
+message GetLatestRateRequest {
+  option (buf.validate.message).cel = {
+    id: "from_to_differ"
+    message: "from and to must differ"
+    expression: "this.from != this.to"
+  };
+
+  string from = 1 [(buf.validate.field).string = {
+    in: [
+      "EUR",
+      "USD",
+      "MXN"
+    ]
+  }];
+  string to = 2 [(buf.validate.field).string = {
+    in: [
+      "EUR",
+      "USD",
+      "MXN"
+    ]
+  }];
+}
+
+message GetLatestRateResponse {
+  string from = 1;
+  string to = 2;
+  string rate = 3;
+  google.protobuf.Timestamp updated_at = 4;
+}

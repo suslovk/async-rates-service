@@ -1,0 +1,15 @@
+.git
+.gitignore
+async-rates
+.cache
+bin
+dist
+.idea
+.vscode
+.env
+.env.*
+**/*.md
+coverage.*
+*.out
+*.test
+.DS_Store
