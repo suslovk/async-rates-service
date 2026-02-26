@@ -53,7 +53,10 @@ func runServe() {
 		fx.Supply(cfg),
 		fx.Provide(logging.New),
 		database.Module,
-		fx.Provide(fx.Annotate(provider.NewClient, fx.As(new(riverjobs.RateProvider)))),
+		fx.Provide(provider.NewClient),
+		fx.Provide(provider.NewCoalescer),
+		fx.Provide(func(cp *provider.Coalescer) riverjobs.RateProvider { return cp }),
+		fx.Invoke(registerCoalescerLifecycle),
 		fx.Provide(repository.NewQueries),
 		fx.Provide(func(q *repository.Queries) riverjobs.RateStore { return q }),
 		riverjobs.Module,
@@ -65,6 +68,15 @@ func runServe() {
 	)
 
 	app.Run()
+}
+
+func registerCoalescerLifecycle(lc fx.Lifecycle, cp *provider.Coalescer) {
+	lc.Append(fx.Hook{
+		OnStop: func(_ context.Context) error {
+			cp.Stop()
+			return nil
+		},
+	})
 }
 
 func runMigrate() error {

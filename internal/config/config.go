@@ -35,6 +35,7 @@ type Config struct {
 	LogLevel               slog.Level    `envconfig:"ASYNC_RATES_LOG_LEVEL" default:"warn"`
 	FXBaseURL              string        `envconfig:"ASYNC_RATES_FX_BASE_URL" default:"https://api.frankfurter.dev"`
 	ProviderRequestTimeout time.Duration `envconfig:"ASYNC_RATES_PROVIDER_REQUEST_TIMEOUT" default:"2s"`
+	CoalesceWindow         time.Duration `envconfig:"ASYNC_RATES_COALESCE_WINDOW" default:"1s"`
 	ShutdownTimeout        time.Duration `envconfig:"ASYNC_RATES_SHUTDOWN_TIMEOUT" default:"10s"`
 	Env                    string        `envconfig:"ASYNC_RATES_ENV" default:"dev"`
 }
@@ -97,6 +98,9 @@ func (c Config) validate() error {
 	}
 	if c.ProviderRequestTimeout <= 0 {
 		errs = append(errs, "ASYNC_RATES_PROVIDER_REQUEST_TIMEOUT must be positive")
+	}
+	if c.CoalesceWindow <= 0 {
+		errs = append(errs, "ASYNC_RATES_COALESCE_WINDOW must be positive")
 	}
 	if c.ShutdownTimeout <= 0 {
 		errs = append(errs, "ASYNC_RATES_SHUTDOWN_TIMEOUT must be positive")
