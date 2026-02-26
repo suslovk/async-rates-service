@@ -13,7 +13,7 @@ import (
 	"github.com/suslovk/async-rates-service/internal/provider"
 	"github.com/suslovk/async-rates-service/internal/repository"
 	"github.com/suslovk/async-rates-service/internal/riverjobs"
-	"github.com/suslovk/async-rates-service/internal/service"
+	"github.com/suslovk/async-rates-service/internal/rates"
 	"go.uber.org/fx"
 )
 
@@ -58,9 +58,9 @@ func runServe() {
 		fx.Provide(func(q *repository.Queries) riverjobs.RateStore { return q }),
 		riverjobs.Module,
 		fx.Provide(fx.Annotate(riverjobs.NewFetchRateEnqueuer, fx.As(new(repository.JobEnqueuer)))),
-		fx.Provide(fx.Annotate(repository.NewStore, fx.As(new(service.Store)))),
-		fx.Provide(service.New),
-		fx.Provide(func(s *service.Service) grpcapi.RateService { return s }),
+		fx.Provide(fx.Annotate(repository.NewStore, fx.As(new(rates.Store)))),
+		fx.Provide(rates.New),
+		fx.Provide(func(s *rates.Service) grpcapi.RateService { return s }),
 		grpcapi.Module,
 	)
 
