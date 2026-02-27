@@ -13,7 +13,7 @@ import (
 	"github.com/suslovk/async-rates-service/internal/provider"
 	"github.com/suslovk/async-rates-service/internal/repository"
 	"github.com/suslovk/async-rates-service/internal/riverjobs"
-	"github.com/suslovk/async-rates-service/internal/service"
+	"github.com/suslovk/async-rates-service/internal/rates"
 	"go.uber.org/fx"
 )
 
@@ -53,18 +53,30 @@ func runServe() {
 		fx.Supply(cfg),
 		fx.Provide(logging.New),
 		database.Module,
-		fx.Provide(fx.Annotate(provider.NewClient, fx.As(new(riverjobs.RateProvider)))),
+		fx.Provide(provider.NewClient),
+		fx.Provide(provider.NewCoalescer),
+		fx.Provide(func(cp *provider.Coalescer) riverjobs.RateProvider { return cp }),
+		fx.Invoke(registerCoalescerLifecycle),
 		fx.Provide(repository.NewQueries),
 		fx.Provide(func(q *repository.Queries) riverjobs.RateStore { return q }),
 		riverjobs.Module,
 		fx.Provide(fx.Annotate(riverjobs.NewFetchRateEnqueuer, fx.As(new(repository.JobEnqueuer)))),
-		fx.Provide(fx.Annotate(repository.NewStore, fx.As(new(service.Store)))),
-		fx.Provide(service.New),
-		fx.Provide(func(s *service.Service) grpcapi.RateService { return s }),
+		fx.Provide(fx.Annotate(repository.NewStore, fx.As(new(rates.Store)))),
+		fx.Provide(rates.New),
+		fx.Provide(func(s *rates.Service) grpcapi.RateService { return s }),
 		grpcapi.Module,
 	)
 
 	app.Run()
+}
+
+func registerCoalescerLifecycle(lc fx.Lifecycle, cp *provider.Coalescer) {
+	lc.Append(fx.Hook{
+		OnStop: func(_ context.Context) error {
+			cp.Stop()
+			return nil
+		},
+	})
 }
 
 func runMigrate() error {

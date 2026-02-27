@@ -17,6 +17,7 @@ func validConfig() Config {
 		FetchPollInterval:      2 * time.Second,
 		FXBaseURL:              "https://api.example.com",
 		ProviderRequestTimeout: 2 * time.Second,
+		CoalesceWindow:         1 * time.Second,
 		ShutdownTimeout:        10 * time.Second,
 		Env:                    "prod",
 	}
@@ -95,6 +96,12 @@ func TestValidate(t *testing.T) {
 			modify:      func(c *Config) { c.ProviderRequestTimeout = 0 },
 			wantErr:     true,
 			errContains: "ASYNC_RATES_PROVIDER_REQUEST_TIMEOUT",
+		},
+		{
+			name:        "coalesce_window_zero",
+			modify:      func(c *Config) { c.CoalesceWindow = 0 },
+			wantErr:     true,
+			errContains: "ASYNC_RATES_COALESCE_WINDOW",
 		},
 		{
 			name:        "shutdown_timeout_zero",
